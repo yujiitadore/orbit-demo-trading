@@ -23,6 +23,21 @@ The Markets page uses Deriv's public WebSocket tick feed and does not place trad
 
 Connect only a Deriv demo account in this build. The OAuth token is encrypted at rest; Deriv's current OAuth flow does not provide a refresh token, so users must reconnect after expiry.
 
+## Netlify deployment
+
+The Netlify build serves the public pages as static files and routes the protected dashboard and API through a Netlify Function. User accounts, sessions, and encrypted Deriv connections use PostgreSQL in production; the local SQLite database is only for local development. Do not deploy with an empty `DATABASE_URL`.
+
+1. Create a PostgreSQL database with a managed provider such as [Neon](https://neon.tech/). Copy its pooled PostgreSQL connection string.
+2. In Netlify, import `yujiitadore/orbit-demo-trading` from GitHub. Netlify reads `netlify.toml`; its build command is `npm run build:netlify` and publish directory is `dist`.
+3. Add these environment variables in the Netlify site settings before the first deploy:
+   - `DATABASE_URL`: the managed PostgreSQL connection string.
+   - `SESSION_SECRET`: a unique random value of at least 32 characters.
+   - `NODE_ENV`: `production`.
+   - `DERIV_APP_ID`: optional numeric ID for the public market-data feed.
+4. Deploy, then update `DERIV_REDIRECT_URI` in Netlify and the registered Deriv OAuth app to `https://<your-site-domain>/api/deriv/callback`. Set `DERIV_CLIENT_ID` in Netlify if enabling the optional demo-account OAuth flow.
+
+The `dist` build deliberately excludes `dashboard.html`; `/app` is served only after server-side authentication. Netlify cannot persist the SQLite file, so keep `DATABASE_URL` configured. The Netlify deployment needs to be tested after a database is attached; there is no production database URL in the repository.
+
 ## Current authentication scope
 
 Email/password registration, sign-in, sign-out, CSRF checks, and basic authentication rate limits are implemented. Email confirmation and password recovery are not available because no email-delivery service is configured. This is not approved for live-money trading. Before operating a public service, obtain independent legal/compliance advice for each target jurisdiction and complete security, privacy, backup/retention, HTTPS, and production-monitoring work.

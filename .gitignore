@@ -1,5 +1,8 @@
 node_modules/
 data/
+.netlify/
+dist/
+netlify/functions/dashboard.html
 .env
 .env.*
 !.env.example
