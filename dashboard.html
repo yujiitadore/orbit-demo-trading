@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8fb" />
+    <title>Orbit — Demo trading terminal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#" aria-label="Orbit home">
+          <span class="brand-mark" aria-hidden="true"><span></span></span>
+          <span>orbit<span class="brand-period">.</span></span>
+        </a>
+
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav class="main-nav">
+          <a class="nav-link" href="#overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+            Overview
+          </a>
+          <a class="nav-link" href="#trade">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5 9 12l3.5 3.5L20 7.5"/><path d="M14.5 7.5H20V13"/></svg>
+            Trade
+          </a>
+          <a class="nav-link" href="#markets">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5c2.1 2.3 3.1 5.1 3.1 8.5s-1 6.2-3.1 8.5c-2.1-2.3-3.1-5.1-3.1-8.5s1-6.2 3.1-8.5Z"/></svg>
+            Markets
+          </a>
+          <a class="nav-link" href="#activity">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v13a.5.5 0 0 1-.8.4L17 17H5a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 12h6"/></svg>
+            Activity
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="demo-card">
+            <div class="demo-card-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M17 7.5c0-1.7-2.2-3-5-3s-5 1.3-5 3 2.2 3 5 3 5 1.3 5 3-2.2 3-5 3-5-1.3-5-3"/></svg>
+            </div>
+            <div>
+              <strong>Practice mode</strong>
+              <span>Virtual funds only</span>
+            </div>
+            <span class="status-dot" aria-label="Active"></span>
+          </div>
+          <button class="profile-button" type="button" aria-label="Demo profile">
+            <span class="avatar" id="user-avatar">OR</span>
+            <span class="profile-copy"><strong id="sidebar-user-name">Demo trader</strong><small>Demo account</small></span>
+            <svg class="profile-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong>Trade</strong></div>
+          <div class="topbar-actions">
+            <span class="demo-pill"><span></span> DEMO ACCOUNT</span>
+            <button class="icon-button" type="button" aria-label="Notifications">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+              <i></i>
+            </button>
+            <button class="logout-button" type="button" id="logout-button">Log out</button>
+            <button class="help-button" type="button" id="help-button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1.1 1-1.7 1.4-1.7 2.8M12 17h.01"/></svg>
+              Help
+            </button>
+          </div>
+        </header>
+
+        <section class="page-content workspace-page" data-workspace-page="overview" hidden>
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">YOUR WORKSPACE</div>
+              <h1>Overview</h1>
+              <p>Welcome back, <span id="overview-user-name">Demo trader</span>. Your account is in practice mode.</p>
+            </div>
+            <div class="balance-card">
+              <span class="balance-label">DEMO BALANCE</span>
+              <strong id="overview-balance-value">$10,000.00</strong>
+              <span class="balance-note">Virtual funds · No cash value</span>
+            </div>
+          </div>
+          <div class="overview-grid">
+            <a class="overview-card" href="#trade">
+              <span class="overview-card-icon">↗</span>
+              <strong>Practice trading</strong>
+              <span>Open the demo trading workspace.</span>
+              <span class="overview-card-link">Go to Trade →</span>
+            </a>
+            <a class="overview-card" href="#markets">
+              <span class="overview-card-icon">◎</span>
+              <strong>Explore markets</strong>
+              <span>See live market quotes from Deriv.</span>
+              <span class="overview-card-link">View Markets →</span>
+            </a>
+            <a class="overview-card" href="#activity">
+              <span class="overview-card-icon">≡</span>
+              <strong>Review activity</strong>
+              <span>Check your demo contract history.</span>
+              <span class="overview-card-link">View Activity →</span>
+            </a>
+          </div>
+          <p class="overview-disclaimer">Practice mode only. No deposits, withdrawals, or live trades are available.</p>
+        </section>
+
+        <section class="page-content workspace-page" data-workspace-page="markets" hidden>
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="live-dot"></span> DERIV MARKET DATA</div>
+              <h1>Markets</h1>
+              <p>Live indicative quotes from Deriv. Market availability may vary by region and instrument.</p>
+            </div>
+            <div class="market-feed-controls">
+              <span id="market-feed-status" role="status">Live quotes not connected</span>
+              <button class="market-retry-button" id="market-feed-retry" type="button">Connect / retry</button>
+            </div>
+          </div>
+          <section class="market-board panel" aria-label="Live market quotes">
+            <div class="market-board-heading">
+              <div><strong>Live markets</strong><span>Quotes update when the provider sends a new tick.</span></div>
+              <span class="market-source-badge">DERIV · LIVE FEED</span>
+            </div>
+            <div class="activity-table-wrap">
+              <table class="market-live-table">
+                <thead><tr><th>MARKET</th><th>TYPE</th><th>LIVE PRICE</th><th>CHANGE SINCE CONNECT</th></tr></thead>
+                <tbody id="live-market-rows">
+                  <tr data-provider-symbol="frxEURUSD"><td><strong>EUR / USD</strong><span>Euro / US Dollar</span></td><td>Forex</td><td class="market-price">—</td><td class="market-change">—</td></tr>
+                  <tr data-provider-symbol="frxGBPUSD"><td><strong>GBP / USD</strong><span>British Pound / US Dollar</span></td><td>Forex</td><td class="market-price">—</td><td class="market-change">—</td></tr>
+                  <tr data-provider-symbol="cryBTCUSD"><td><strong>BTC / USD</strong><span>Bitcoin / US Dollar</span></td><td>Cryptocurrency</td><td class="market-price">—</td><td class="market-change">—</td></tr>
+                  <tr data-provider-symbol="R_10"><td><strong>Volatility 10</strong><span>Derived index</span></td><td>Derived</td><td class="market-price">—</td><td class="market-change">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="market-board-note">Quotes are informational and may be delayed or unavailable. They do not place orders or represent executable prices. Configure <code>DERIV_APP_ID</code> on the server to enable the feed.</p>
+          </section>
+        </section>
+
+        <section class="page-content workspace-page" data-workspace-page="activity" hidden>
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">DEMO ACCOUNT</div>
+              <h1>Activity</h1>
+              <p>Your practice contracts from this session.</p>
+            </div>
+          </div>
+          <section class="activity-card panel activity-page-card" aria-label="Demo trade activity">
+            <div class="section-title-row">
+              <div><h2>Contract history</h2><p>Only demo trades are shown</p></div>
+              <button class="text-button" type="button" id="clear-activity-page">Clear history</button>
+            </div>
+            <div class="activity-table-wrap">
+              <table class="activity-table">
+                <thead><tr><th>CONTRACT</th><th>ENTRY PRICE</th><th>STAKE</th><th>RESULT</th><th>STATUS</th></tr></thead>
+                <tbody id="activity-page-body">
+                  <tr class="empty-row"><td colspan="5"><span class="empty-icon">↗</span><strong>No trades yet</strong><span>Place a demo trade to see it here.</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="page-content workspace-page" data-workspace-page="trade">
+          <section class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="live-dot"></span> MARKET SIMULATOR <span class="eyebrow-separator">•</span> ALWAYS ON</div>
+              <h1>Welcome, <span id="user-name">Demo trader</span> <span class="wave">✦</span></h1>
+              <p>Explore the markets and practice your strategy risk-free.</p>
+            </div>
+            <div class="balance-card">
+              <span class="balance-label">DEMO BALANCE <span class="info-mark" title="This balance has no cash value">i</span></span>
+              <strong id="balance-value">$10,000.00</strong>
+              <span class="balance-note"><span class="balance-arrow">↗</span> Virtual funds · No real money</span>
+            </div>
+          </section>
+
+          <section class="workspace-grid" aria-label="Trading workspace">
+            <div class="market-column">
+              <section class="market-card panel">
+                <div class="market-toolbar">
+                  <div class="asset-picker-wrap">
+                    <button class="asset-picker" id="asset-picker" type="button" aria-expanded="false" aria-haspopup="listbox">
+                      <span class="asset-icon" id="asset-icon">€</span>
+                      <span class="asset-copy"><strong id="asset-name">EUR / USD</strong><small id="asset-description">Euro / US Dollar</small></span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+                    </button>
+                    <div class="asset-menu" id="asset-menu" role="listbox" aria-label="Choose a market" hidden></div>
+                  </div>
+                  <div class="market-meta">
+                    <span class="market-open"><i></i> <span id="market-status-label">Simulator running</span></span>
+                    <button class="chart-menu-button" type="button" aria-label="Chart options">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="quote-row">
+                  <div class="quote-main">
+                    <strong id="quote-value">1.08472</strong>
+                    <span class="quote-change" id="quote-change-label">Simulated movement</span>
+                  </div>
+                  <div class="chart-range" role="group" aria-label="Chart time range">
+                    <button type="button" class="range-button active" data-range="1m">1m</button>
+                    <button type="button" class="range-button" data-range="5m">5m</button>
+                    <button type="button" class="range-button" data-range="15m">15m</button>
+                    <button type="button" class="range-button" data-range="1h">1h</button>
+                  </div>
+                </div>
+
+                <div class="chart-wrap">
+                  <div class="chart-labels" aria-hidden="true"><span id="chart-high">1.0864</span><span id="chart-mid">1.0847</span><span id="chart-low">1.0830</span></div>
+                  <canvas id="price-chart" role="img" aria-label="Simulated EUR/USD price chart"></canvas>
+                  <div class="chart-tooltip" id="chart-tooltip" aria-hidden="true"><span class="tooltip-dot"></span><span id="tooltip-value">1.08472</span></div>
+                  <div class="chart-times" aria-hidden="true"><span>09:45</span><span>09:50</span><span>09:55</span><span>10:00</span><span>10:05</span><span>10:10</span></div>
+                </div>
+                <div class="chart-footer">
+                  <span><span class="tiny-live-dot"></span> <span id="price-source-label">Simulated live price</span></span>
+                  <span>Updated just now <span class="refresh-icon">↻</span></span>
+                </div>
+              </section>
+
+              <section class="activity-card panel">
+                <div class="section-title-row">
+                  <div><h2>Recent activity</h2><p>Your demo contracts will appear here</p></div>
+                  <button class="text-button" type="button" id="clear-activity">Clear history</button>
+                </div>
+                <div class="activity-table-wrap">
+                  <table class="activity-table">
+                    <thead><tr><th>CONTRACT</th><th>ENTRY PRICE</th><th>STAKE</th><th>RESULT</th><th>STATUS</th></tr></thead>
+                    <tbody id="activity-body">
+                      <tr class="empty-row"><td colspan="5"><span class="empty-icon">↗</span><strong>No trades yet</strong><span>Place a demo trade to see it here.</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+
+            <aside class="trade-column">
+              <section class="order-card panel" aria-labelledby="order-title">
+                <div class="order-heading">
+                  <div><div class="eyebrow-small">QUICK TRADE</div><h2 id="order-title">New contract</h2></div>
+                  <span class="sim-badge" id="trade-mode-badge"><span></span> SIMULATED</span>
+                </div>
+
+                <section class="deriv-card" aria-label="Deriv demo account">
+                  <div class="deriv-card-heading">
+                    <span class="deriv-logo">D</span>
+                    <span class="deriv-card-copy"><strong>Deriv demo</strong><small id="deriv-status-label">Optional provider connection</small></span>
+                    <span class="deriv-state" id="deriv-state">Not connected</span>
+                  </div>
+                  <button class="deriv-connect-button" id="deriv-connect" type="button">Connect Deriv demo</button>
+                  <div class="deriv-account-picker" id="deriv-account-picker" hidden>
+                    <label for="deriv-account-select">Choose a demo account</label>
+                    <div><select id="deriv-account-select"></select><button id="deriv-account-confirm" type="button">Use account</button></div>
+                  </div>
+                  <div class="deriv-account-connected" id="deriv-account-connected" hidden>
+                    <span><small>DEMO ACCOUNT</small><strong id="deriv-account-detail">—</strong></span>
+                    <span><small>PROVIDER BALANCE</small><strong id="deriv-balance">Waiting for connection…</strong></span>
+                    <button class="deriv-reconnect-button" id="deriv-reconnect" type="button" hidden>Reconnect</button>
+                    <button class="deriv-disconnect-button" id="deriv-disconnect" type="button">Disconnect</button>
+                  </div>
+                  <p class="deriv-note" id="deriv-note">Connect to place contracts on your Deriv demo account. Only demo accounts are supported here.</p>
+                </section>
+
+                <label class="field-label" for="duration-select">Contract duration</label>
+                <div class="select-wrap">
+                  <select id="duration-select">
+                    <option value="5">5 seconds</option>
+                    <option value="15" selected>15 seconds</option>
+                    <option value="30">30 seconds</option>
+                    <option value="60">1 minute</option>
+                  </select>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+                </div>
+
+                <label class="field-label" for="stake-input">Stake amount</label>
+                <div class="stake-input-wrap">
+                  <span>$</span>
+                  <input id="stake-input" type="number" min="1" max="1000" step="1" value="10" inputmode="decimal" />
+                  <span class="currency-tag">USD</span>
+                </div>
+                <div class="stake-quick" aria-label="Quick stake amount">
+                  <button type="button" data-stake="10" class="selected">$10</button>
+                  <button type="button" data-stake="25">$25</button>
+                  <button type="button" data-stake="50">$50</button>
+                  <button type="button" data-stake="100">$100</button>
+                </div>
+
+                <div class="payout-summary">
+                  <div><span>Potential payout</span><strong id="potential-payout">$18.20</strong></div>
+                  <span class="payout-rate" id="payout-rate-label">82% return</span>
+                </div>
+                <div class="risk-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4M12 16h.01"/></svg><span>Demo only. A losing contract loses the full stake.</span></div>
+
+                <div class="trade-actions">
+                  <button class="trade-button rise-button" id="rise-button" type="button">
+                    <span class="trade-button-icon">↑</span><span><strong>Rise</strong><small>Price goes up</small></span>
+                  </button>
+                  <button class="trade-button fall-button" id="fall-button" type="button">
+                    <span class="trade-button-icon">↓</span><span><strong>Fall</strong><small>Price goes down</small></span>
+                  </button>
+                </div>
+                <p class="disclaimer" id="trade-disclaimer">Prices and outcomes are randomly simulated for practice. No real trades are placed.</p>
+              </section>
+
+              <section class="insight-card panel">
+                <div class="insight-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a7.5 7.5 0 0 0-4.9 13.2c.7.6 1.1 1.3 1.2 2.3h7.4c.1-1 .5-1.7 1.2-2.3A7.5 7.5 0 0 0 12 3.5Z"/><path d="M9.5 22h5M9 8.5c.5-1 1.5-1.5 3-1.5"/></svg>
+                </div>
+                <div><strong>Practice before you trade</strong><p>Try different durations and stakes with virtual funds. There’s no risk to your money.</p><button class="learn-link" type="button" id="learn-button">How it works <span>→</span></button></div>
+              </section>
+            </aside>
+          </section>
+          <footer class="page-footer"><span>Orbit is a demo trading interface. Not financial advice.</span><span>All prices and trades are simulated <span class="footer-divider">·</span> <a href="#responsible">Trade responsibly</a></span></footer>
+        </div>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-backdrop" id="info-modal" hidden>
+      <section class="info-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button class="modal-close" id="modal-close" type="button" aria-label="Close dialog">×</button>
+        <div class="modal-symbol">i</div>
+        <h2 id="modal-title">Practice with virtual funds</h2>
+        <p>This prototype simulates short-duration Rise and Fall contracts using randomly generated prices. Your demo balance and results are stored only in this page session.</p>
+        <p>No account, deposit, or connection to a broker is involved. Binary options are high-risk financial products; this practice interface is not financial advice.</p>
+        <button class="modal-confirm" id="modal-confirm" type="button">Got it</button>
+      </section>
+    </div>
+    <script src="/auth.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

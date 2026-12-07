@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8fb" />
+    <meta name="description" content="Orbit is a demo trading studio for learning with virtual funds." />
+    <title>Orbit — Practice the markets</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="landing-body">
+    <header class="landing-nav">
+      <a class="brand" href="/home" aria-label="Orbit home"><span class="brand-mark" aria-hidden="true"><span></span></span><span>orbit<span class="brand-period">.</span></span></a>
+      <nav aria-label="Main navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#markets-preview">Markets</a>
+      </nav>
+      <div class="landing-actions"><a class="login-link" href="/login">Log in</a><a class="landing-cta" href="/register">Create demo account <span>→</span></a></div>
+    </header>
+
+    <main>
+      <section class="landing-hero">
+        <div class="hero-copy">
+          <div class="hero-kicker"><span></span> YOUR MARKET PRACTICE SPACE</div>
+          <h1>Make room<br />to <em>learn</em> the markets.</h1>
+          <p>Explore a trading-style experience, test ideas, and learn at your own pace — with virtual funds only.</p>
+          <div class="hero-buttons"><a class="hero-primary" href="/register">Start practicing <span>→</span></a><a class="hero-secondary" href="/login">I already have an account</a></div>
+          <div class="hero-proof"><span class="proof-avatars"><i>J</i><i>A</i><i>M</i></span><span>Built for practice, not promises.</span></div>
+        </div>
+        <div class="hero-visual" aria-label="Preview of the demo trading dashboard">
+          <div class="visual-glow"></div>
+          <div class="preview-card preview-top">
+            <span class="preview-label">DEMO BALANCE</span>
+            <strong>$10,000.00</strong>
+            <small><i></i> Virtual funds · no cash value</small>
+          </div>
+          <div class="preview-terminal">
+            <div class="preview-terminal-head"><div class="preview-pair"><span>€</span><strong>EUR / USD<small>Euro / US Dollar</small></strong></div><b><i></i> SIMULATED</b></div>
+            <div class="preview-price">1.08472 <small>↗ 0.18%</small></div>
+            <div class="preview-chart">
+              <span class="chart-grid grid-one"></span><span class="chart-grid grid-two"></span><span class="chart-grid grid-three"></span>
+              <svg viewBox="0 0 520 175" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#10ad83" stop-opacity=".18"/><stop offset="1" stop-color="#10ad83" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0 142 L32 136 L58 146 L87 121 L112 127 L145 110 L169 117 L198 93 L224 104 L255 74 L281 85 L309 68 L339 81 L369 52 L393 64 L420 47 L449 57 L478 29 L501 38 L520 15 L520 175 L0 175 Z" fill="url(#chartFill)"/>
+                <path d="M0 142 L32 136 L58 146 L87 121 L112 127 L145 110 L169 117 L198 93 L224 104 L255 74 L281 85 L309 68 L339 81 L369 52 L393 64 L420 47 L449 57 L478 29 L501 38 L520 15" fill="none" stroke="#10ad83" stroke-width="2.5"/>
+                <circle cx="520" cy="15" r="4" fill="#10ad83" stroke="white" stroke-width="2"/>
+              </svg>
+              <span class="preview-chart-tag">1.08472</span>
+            </div>
+            <div class="preview-axes"><span>09:45</span><span>09:55</span><span>10:05</span><span>10:15</span></div>
+            <div class="preview-order"><span><small>CONTRACT</small><strong>15 seconds</strong></span><span><small>STAKE</small><strong>$10.00</strong></span><b>Practice trade <span>↗</span></b></div>
+          </div>
+          <div class="preview-floating"><span>↗</span><span><strong>Practice mode</strong><small>Real money is never involved</small></span></div>
+          <span class="hero-orbit orbit-a"></span><span class="hero-orbit orbit-b"></span>
+        </div>
+        <div class="hero-note"><span>✦</span> A calmer way to get familiar with the basics.</div>
+      </section>
+
+      <section class="landing-strip" id="markets-preview">
+        <div><span class="strip-icon">€</span><span><strong>Currency pairs</strong><small>Practice on familiar markets</small></span></div>
+        <div><span class="strip-icon blue">₿</span><span><strong>Crypto-style assets</strong><small>Explore simulated price movement</small></span></div>
+        <div><span class="strip-icon gold">◒</span><span><strong>Derived indices</strong><small>Try a 24/7-style market</small></span></div>
+        <div class="strip-disclaimer">Every quote and outcome is simulated.<br />No connection to a broker.</div>
+      </section>
+
+      <section class="how-section" id="how-it-works">
+        <div class="how-heading"><div class="hero-kicker"><span></span> SIMPLE BY DESIGN</div><h2>A place to practice.<br /><em>Nothing on the line.</em></h2><p>Get comfortable with the interface using clear, pretend balances and simulated contracts.</p></div>
+        <div class="how-steps">
+          <article><span class="step-number">01</span><div class="step-icon">✳</div><h3>Create your account</h3><p>Sign up with an email and password. Your account is for accessing this practice site.</p></article>
+          <article><span class="step-number">02</span><div class="step-icon step-green">↗</div><h3>Explore the dashboard</h3><p>View simulated price charts and try different markets, contract lengths, and stakes.</p></article>
+          <article><span class="step-number">03</span><div class="step-icon step-purple">◎</div><h3>Learn at your pace</h3><p>See how demo outcomes work. No deposits, withdrawals, or live trading are available.</p></article>
+        </div>
+      </section>
+      <section class="landing-bottom-cta"><div><span class="hero-kicker"><span></span> READY WHEN YOU ARE</span><h2>Start with practice.</h2><p>A virtual account is just a few details away.</p></div><a class="hero-primary" href="/register">Create demo account <span>→</span></a></section>
+    </main>
+    <footer class="landing-footer"><a class="brand" href="/home"><span class="brand-mark" aria-hidden="true"><span></span></span><span>orbit<span class="brand-period">.</span></span></a><span>Orbit is a demo trading experience. No real money is used or accepted.</span><span>Not financial advice · Trade responsibly</span></footer>
+  </body>
+</html>

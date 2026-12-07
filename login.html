@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8fb" />
+    <title>Log in — Orbit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/auth.js" defer></script>
+  </head>
+  <body class="auth-body">
+    <main class="auth-layout">
+      <aside class="auth-aside">
+        <a class="brand" href="/home" aria-label="Orbit home"><span class="brand-mark" aria-hidden="true"><span></span></span><span>orbit<span class="brand-period">.</span></span></a>
+        <div class="auth-aside-copy"><div class="hero-kicker"><span></span> YOUR MARKET PRACTICE SPACE</div><h1>Learn the feel<br />of the markets.</h1><p>Sign in to pick up where you left off. This is a demo experience with virtual funds only.</p></div>
+        <div class="auth-aside-bottom"><span class="auth-aside-symbol">↗</span><span>All prices and contract outcomes are simulated.<br />No live trading or deposits.</span></div>
+        <span class="auth-decoration auth-decoration-one"></span><span class="auth-decoration auth-decoration-two"></span>
+      </aside>
+      <section class="auth-main">
+        <div class="auth-topline"><span>New to Orbit?</span><a href="/register">Create account</a></div>
+        <div class="auth-card">
+          <a class="auth-mobile-brand brand" href="/home" aria-label="Orbit home"><span class="brand-mark" aria-hidden="true"><span></span></span><span>orbit<span class="brand-period">.</span></span></a>
+          <div class="auth-kicker">WELCOME BACK</div><h2>Sign in to Orbit</h2><p class="auth-subtitle">Enter the email and password for your demo account.</p>
+          <div class="form-message" id="form-message" role="alert" aria-live="polite"></div>
+          <form id="auth-form" data-mode="login">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required />
+            <div class="label-row"><label for="password">Password</label></div>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" maxlength="128" required />
+            <button class="auth-submit" type="submit">Sign in</button>
+          </form>
+          <div class="auth-divider"><span>DEMO ENVIRONMENT</span></div>
+          <div class="auth-safety"><span>i</span><p>Your account only unlocks the simulator. No deposits, withdrawals, or real trades are available.</p></div>
+          <p class="auth-switch">Don't have an account? <a href="/register">Create one</a></p>
+        </div>
+        <footer class="auth-footer"><a href="/home">← Back to Orbit</a><span>Demo platform · Not financial advice</span></footer>
+      </section>
+    </main>
+  </body>
+</html>
