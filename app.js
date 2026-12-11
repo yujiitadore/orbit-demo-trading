@@ -376,6 +376,12 @@ async function disconnectDeriv() {
   }
 }
 
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && derivSocket?.readyState === WebSocket.OPEN) {
+    derivSocket.send(JSON.stringify({ balance: 1, subscribe: 1, req_id: ++derivRequestId }));
+  }
+});
+
 function sendDerivRequest(payload) {
   if (!derivSocket || derivSocket.readyState !== WebSocket.OPEN) {
     return Promise.reject(new Error("Deriv demo connection is not open."));
