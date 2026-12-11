@@ -24,7 +24,7 @@ let balance = 10000;
 let prices = [];
 let trades = [];
 let toastTimeout;
-let derivStatus = { configured: false, authorized: false, connected: false, accountId: null, currency: null };
+let derivStatus = { configured: false, authorized: false, connected: false, accountId: null, currency: null, accountType: null, realTradingEnabled: false };
 let derivSocket = null;
 let derivRequestId = 100;
 let derivPendingRequests = new Map();
@@ -163,7 +163,7 @@ function updatePayout() {
     rate.textContent = "Deriv quote";
   } else if (derivStatus.connected) {
     payout.textContent = "Request quote";
-    rate.textContent = "Demo account";
+    rate.textContent = derivStatus.accountType === "real" ? "Real account" : "Demo account";
   } else {
     payout.textContent = formatMoney(amount > 0 ? amount * (1 + payoutRate) : 0);
     rate.textContent = "82% return";
@@ -233,20 +233,27 @@ function renderDerivStatus() {
 
   connectButton.hidden = derivStatus.authorized;
   connectButton.disabled = !derivStatus.configured;
-  connectButton.textContent = derivStatus.configured ? "Connect Deriv demo" : "Provider setup required";
+  const isReal = derivStatus.accountType === "real";
+  connectButton.textContent = derivStatus.configured ? "Connect Deriv account" : "Provider setup required";
   accountPicker.hidden = !derivStatus.authorized || derivStatus.connected;
   connectedCard.hidden = !derivStatus.connected;
   reconnectButton.hidden = !derivStatus.connected || derivSocket?.readyState === WebSocket.OPEN;
   stateLabel.classList.toggle("connected", derivStatus.connected);
-  stateLabel.textContent = derivStatus.connected ? "DEMO CONNECTED" : derivStatus.authorized ? "Choose account" : "Not connected";
+  stateLabel.textContent = derivStatus.connected
+    ? (isReal ? "REAL ACCOUNT CONNECTED" : "DEMO CONNECTED")
+    : derivStatus.authorized ? "Choose account" : "Not connected";
   statusLabel.textContent = derivStatus.connected
-    ? "Orders use your selected virtual account"
-    : derivStatus.authorized ? "Select a Deriv demo account" : "Optional provider connection";
+    ? (isReal ? "Orders use your REAL Deriv account — real money at risk" : "Orders use your selected virtual account")
+    : derivStatus.authorized ? "Select a Deriv account" : "Optional provider connection";
   if (derivStatus.connected) {
-    document.querySelector("#deriv-account-detail").textContent = `${derivStatus.accountId} · ${derivStatus.currency}`;
-    badge.innerHTML = "<span></span> DERIV DEMO";
-    note.textContent = "Demo-only provider connection. Trades use Deriv virtual funds; real accounts are not accepted.";
-    disclaimer.textContent = "This sends demo contracts to Deriv. Quotes are provider data; no real-money trades are available.";
+    document.querySelector("#deriv-account-detail").textContent = `${derivStatus.accountId} · ${derivStatus.currency} · ${isReal ? "REAL" : "DEMO"}`;
+    badge.innerHTML = isReal ? "<span></span> DERIV REAL" : "<span></span> DERIV DEMO";
+    note.textContent = isReal
+      ? "Real-money connection. Contracts use your real Deriv funds — losses are possible."
+      : "Demo provider connection. Trades use Deriv virtual funds.";
+    disclaimer.textContent = isReal
+      ? "This sends REAL contracts to Deriv using your real funds. You can lose money."
+      : "This sends demo contracts to Deriv. Quotes are provider data; no real-money trades are placed.";
     if (!derivLiveFeed) priceLabel.textContent = "Waiting for Deriv live price";
     if (!derivLiveFeed) {
       marketStatus.textContent = "Waiting for provider";
@@ -259,11 +266,15 @@ function renderDerivStatus() {
     marketStatus.textContent = "Simulator running";
     quoteChange.textContent = "Simulated movement";
     if (!derivStatus.configured) {
-      note.textContent = "Set DERIV_CLIENT_ID and DERIV_REDIRECT_URI after registering an OAuth app to enable the demo connection.";
+      note.textContent = "Set DERIV_CLIENT_ID and DERIV_REDIRECT_URI after registering an OAuth app to enable the connection.";
     } else if (derivStatus.authorized) {
-      note.textContent = "Only USD demo accounts can be selected. Real accounts cannot be connected here.";
+      note.textContent = derivStatus.realTradingEnabled
+        ? "USD demo and real accounts can be selected. Real accounts trade with real money."
+        : "Only USD demo accounts can be selected. Real-money trading is disabled on this server.";
     } else {
-      note.textContent = "Connect to place contracts on your Deriv demo account. Only demo accounts are supported here.";
+      note.textContent = derivStatus.realTradingEnabled
+        ? "Connect to place contracts on your Deriv account. Real accounts use real money."
+        : "Connect to place contracts on your Deriv demo account.";
     }
   }
   updatePayout();
@@ -294,11 +305,12 @@ function renderDerivAccounts(accounts) {
   accounts.forEach((account) => {
     const option = document.createElement("option");
     option.value = account.id;
-    option.textContent = `${account.id} · ${account.currency} · ${account.balance === null ? "Demo" : formatProviderMoney(account.balance, account.currency)}`;
+    const typeLabel = account.type === "real" ? "REAL — real money" : "Demo";
+    option.textContent = `${account.id} · ${account.currency} · ${typeLabel} · ${account.balance === null ? "—" : formatProviderMoney(account.balance, account.currency)}`;
     select.append(option);
   });
   if (!accounts.length) {
-    document.querySelector("#deriv-note").textContent = "No USD demo Options account was found. Create one in your Deriv account, then reconnect.";
+    document.querySelector("#deriv-note").textContent = "No USD Options account was found. Create one in your Deriv account, then reconnect.";
   }
   document.querySelector("#deriv-account-confirm").disabled = accounts.length === 0;
 }
@@ -316,7 +328,7 @@ async function loadDerivIntegration() {
   }
 
   const callbackResult = new URLSearchParams(window.location.search).get("deriv");
-  if (callbackResult === "authorized") showToast("Deriv connected. Choose a demo account to continue.");
+  if (callbackResult === "authorized") showToast("Deriv connected. Choose an account to continue.");
   if (callbackResult === "cancelled") showToast("Deriv connection was cancelled.", true);
   if (callbackResult === "invalid-state") showToast("Deriv sign-in expired. Please reconnect.", true);
   if (callbackResult === "setup-required") showToast("Add Deriv OAuth settings to the server first.", true);
@@ -356,7 +368,7 @@ async function disconnectDeriv() {
     derivStatus = { ...derivStatus, authorized: false, connected: false, accountId: null, currency: null };
     clearDerivQuote();
     renderDerivStatus();
-    showToast("Deriv demo account disconnected.");
+    showToast("Deriv account disconnected.");
   } catch (error) {
     showToast(error.message, true);
   } finally {
@@ -473,7 +485,7 @@ async function connectDerivSocket() {
     throw error;
   }
   derivSocket = socket;
-  document.querySelector("#deriv-note").textContent = "Connecting to your Deriv demo account…";
+  document.querySelector("#deriv-note").textContent = "Connecting to your Deriv account…";
   await new Promise((resolve, reject) => {
     let opened = false;
     const timeout = window.setTimeout(() => {
@@ -485,13 +497,15 @@ async function connectDerivSocket() {
     socket.onopen = () => {
       opened = true;
       window.clearTimeout(timeout);
-      document.querySelector("#deriv-note").textContent = "Connected to the demo account. Real accounts are not supported.";
+      document.querySelector("#deriv-note").textContent = derivStatus.accountType === "real"
+        ? "Connected to your REAL account. Contracts use real funds."
+        : "Connected to the demo account.";
       document.querySelector("#deriv-reconnect").hidden = true;
       socket.send(JSON.stringify({ balance: 1, subscribe: 1, req_id: ++derivRequestId }));
       sendDerivRequest({ active_symbols: "brief" }).then((result) => {
         const symbols = result.active_symbols || result.data?.active_symbols || [];
         if (Array.isArray(symbols) && !symbols.some((item) => item.symbol === activeAsset.providerSymbol)) {
-          document.querySelector("#deriv-note").textContent = `${activeAsset.symbol} is not available on the connected Deriv demo account.`;
+          document.querySelector("#deriv-note").textContent = `${activeAsset.symbol} is not available on the connected Deriv account.`;
         }
       }).catch((error) => showToast(error.message, true));
       subscribeToDerivMarket();
@@ -509,7 +523,7 @@ async function connectDerivSocket() {
       activeTickSubscription = null;
       clearDerivQuote();
       if (derivStatus.connected) {
-        document.querySelector("#deriv-note").textContent = "Deriv connection closed. Reconnect your demo account to trade.";
+        document.querySelector("#deriv-note").textContent = "Deriv connection closed. Reconnect your account to trade.";
         document.querySelector("#deriv-balance").textContent = "Disconnected";
         document.querySelector("#deriv-reconnect").hidden = false;
         document.querySelector("#price-source-label").textContent = "Waiting for Deriv live price";

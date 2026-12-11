@@ -170,7 +170,7 @@ test("requires a session to load the dashboard and signs in with the stored pass
 
     const accounts = await request("/api/deriv/accounts");
     assert.deepEqual((await accounts.json()).accounts, [
-      { id: "DEMO123", currency: "USD", balance: 10000 },
+      { id: "DEMO123", type: "demo", currency: "USD", balance: 10000 },
     ]);
 
     const realAccount = await request("/api/deriv/account", {

@@ -77,9 +77,14 @@ async function initializeDatabase() {
         token_tag TEXT NOT NULL,
         token_expires_at INTEGER NOT NULL,
         account_id TEXT,
+        account_type TEXT,
         currency TEXT
       );
     `);
+    const columns = database.prepare("PRAGMA table_info(deriv_connections)").all();
+    if (!columns.some((column) => column.name === "account_type")) {
+      database.exec("ALTER TABLE deriv_connections ADD COLUMN account_type TEXT");
+    }
     return;
   }
 
@@ -99,6 +104,7 @@ async function initializeDatabase() {
       token_tag TEXT NOT NULL,
       token_expires_at BIGINT NOT NULL,
       account_id TEXT,
+      account_type TEXT,
       currency TEXT
     );
     CREATE TABLE IF NOT EXISTS web_sessions (
@@ -108,6 +114,7 @@ async function initializeDatabase() {
     );
     CREATE INDEX IF NOT EXISTS web_sessions_expire_idx ON web_sessions(expire);
   `);
+  await pgPool.query("ALTER TABLE deriv_connections ADD COLUMN IF NOT EXISTS account_type TEXT");
   await pgPool.query("DELETE FROM web_sessions WHERE expire <= NOW()");
 }
 
@@ -363,18 +370,24 @@ async function derivJsonRequest(url, options = {}) {
   return body;
 }
 
-function getDemoAccounts(response) {
+function realTradingEnabled() {
+  return process.env.ALLOW_REAL_TRADING === "true";
+}
+
+function getDerivAccounts(response) {
   const accounts = response?.data?.accounts
     || (Array.isArray(response?.data) ? response.data : null)
     || response?.accounts
     || [];
   if (!Array.isArray(accounts)) return [];
   return accounts
-    .filter((account) => account?.account_type === "demo"
+    .filter((account) => (account?.account_type === "demo"
+        || (realTradingEnabled() && account?.account_type === "real"))
       && account.currency === "USD"
       && typeof account.account_id === "string")
     .map((account) => ({
       id: account.account_id,
+      type: account.account_type,
       currency: typeof account.currency === "string" ? account.currency : "",
       balance: Number.isFinite(Number(account.balance)) ? Number(account.balance) : null,
     }));
@@ -384,7 +397,7 @@ async function fetchDerivAccounts(accessToken) {
   const response = await derivJsonRequest("https://api.derivws.com/trading/v1/options/accounts", {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  return getDemoAccounts(response);
+  return getDerivAccounts(response);
 }
 
 function sendDerivError(error, _req, res, next) {
@@ -576,7 +589,7 @@ app.get("/api/market/trends", requireAuthentication, asyncRoute(async (_req, res
 
 app.get("/api/deriv/status", requireAuthentication, asyncRoute(async (req, res) => {
   const connection = await databaseGet(
-    "SELECT token_expires_at, account_id, currency FROM deriv_connections WHERE user_id = ?",
+    "SELECT token_expires_at, account_id, account_type, currency FROM deriv_connections WHERE user_id = ?",
     req.user.id,
   );
   const configured = derivConfiguration() !== null;
@@ -588,6 +601,10 @@ app.get("/api/deriv/status", requireAuthentication, asyncRoute(async (req, res) 
     connected: Boolean(authorized && connection.account_id),
     accountId: authorized ? connection.account_id : null,
     currency: authorized ? connection.currency : null,
+    accountType: authorized && connection.account_id
+      ? (connection.account_type === "real" ? "real" : "demo")
+      : null,
+    realTradingEnabled: realTradingEnabled(),
   });
 }));
 
@@ -654,14 +671,15 @@ app.get("/api/deriv/callback", requireAuthentication, asyncRoute(async (req, res
   const encrypted = encryptDerivToken(accessToken);
   await databaseRun(`
     INSERT INTO deriv_connections
-      (user_id, token_ciphertext, token_iv, token_tag, token_expires_at, account_id, currency)
-    VALUES (?, ?, ?, ?, ?, NULL, NULL)
+      (user_id, token_ciphertext, token_iv, token_tag, token_expires_at, account_id, account_type, currency)
+    VALUES (?, ?, ?, ?, ?, NULL, NULL, NULL)
     ON CONFLICT(user_id) DO UPDATE SET
       token_ciphertext = excluded.token_ciphertext,
       token_iv = excluded.token_iv,
       token_tag = excluded.token_tag,
       token_expires_at = excluded.token_expires_at,
       account_id = NULL,
+      account_type = NULL,
       currency = NULL
   `,
     req.user.id,
@@ -689,16 +707,20 @@ app.post("/api/deriv/account", requireAuthentication, requireCsrf, asyncRoute(as
   if (!connection) return res.status(401).json({ error: "Reconnect your Deriv account to continue." });
   const accounts = await fetchDerivAccounts(connection.accessToken);
   const account = accounts.find((item) => item.id === accountId);
-  if (!account) return res.status(403).json({ error: "Only a Deriv demo account can be connected." });
-  await databaseRun("UPDATE deriv_connections SET account_id = ?, currency = ? WHERE user_id = ?",
-    account.id, account.currency, req.user.id);
+  if (!account) return res.status(403).json({ error: "That account cannot be connected here." });
+  await databaseRun("UPDATE deriv_connections SET account_id = ?, account_type = ?, currency = ? WHERE user_id = ?",
+    account.id, account.type, account.currency, req.user.id);
   res.json({ account });
 }));
 
 app.post("/api/deriv/ws-url", requireAuthentication, requireCsrf, asyncRoute(async (req, res) => {
   const connection = await derivConnection(req.user.id);
   if (!connection || !connection.account_id) {
-    return res.status(409).json({ error: "Connect a Deriv demo account first." });
+    return res.status(409).json({ error: "Connect a Deriv account first." });
+  }
+  const isRealAccount = connection.account_type === "real";
+  if (isRealAccount && !realTradingEnabled()) {
+    return res.status(403).json({ error: "Real-money trading is disabled on this server." });
   }
   const response = await derivJsonRequest(
     `https://api.derivws.com/trading/v1/options/accounts/${encodeURIComponent(connection.account_id)}/otp`,
@@ -714,9 +736,12 @@ app.post("/api/deriv/ws-url", requireAuthentication, requireCsrf, asyncRoute(asy
   } catch {
     throw new DerivApiError("Deriv returned an invalid demo connection URL.");
   }
+  const allowedPath = isRealAccount
+    ? "/trading/v1/options/ws/real"
+    : "/trading/v1/options/ws/demo";
   if (parsedUrl.protocol !== "wss:" || parsedUrl.hostname !== "api.derivws.com"
-    || !parsedUrl.pathname.endsWith("/trading/v1/options/ws/demo") || !parsedUrl.searchParams.has("otp")) {
-    throw new DerivApiError("Deriv did not return a demo-only connection URL.");
+    || !parsedUrl.pathname.endsWith(allowedPath) || !parsedUrl.searchParams.has("otp")) {
+    throw new DerivApiError("Deriv did not return a valid connection URL for this account.");
   }
   res.set("Cache-Control", "no-store");
   res.json({ url: parsedUrl.toString() });
