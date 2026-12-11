@@ -257,6 +257,9 @@ h1 { margin-top: 10px; font: 700 23px "Manrope", sans-serif; letter-spacing: -.6
 .market-live-table .market-price { color: #303440; font-variant-numeric: tabular-nums; font-weight: 700; }
 .market-live-table .market-change { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .market-board-note { padding: 14px 20px; border-top: 1px solid #f0f1f4; color: #9a9eaa; font-size: 9px; line-height: 1.6; }
+.trend-row { cursor: pointer; }
+.trend-row:hover td { background: #fafbfc; }
+.trend-row:focus-visible { outline: 2px solid #eb5360; outline-offset: -2px; }
 .market-board-note code { color: #555a68; }
 .activity-page-card { padding: 19px 21px 13px; }
 

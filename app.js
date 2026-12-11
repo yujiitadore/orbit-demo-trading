@@ -1,7 +1,14 @@
 const assets = [
   { symbol: "EUR / USD", description: "Euro / US Dollar", icon: "€", providerSymbol: "frxEURUSD", price: 1.08472, precision: 5, volatility: 0.00012 },
   { symbol: "GBP / USD", description: "British Pound / US Dollar", icon: "£", providerSymbol: "frxGBPUSD", price: 1.27184, precision: 5, volatility: 0.00016 },
+  { symbol: "USD / JPY", description: "US Dollar / Japanese Yen", icon: "¥", providerSymbol: "frxUSDJPY", price: 161.15, precision: 3, volatility: 0.02 },
+  { symbol: "Gold", description: "Gold · USD/oz", icon: "Au", providerSymbol: "frxXAUUSD", price: 3753.2, precision: 2, volatility: 0.9 },
+  { symbol: "Silver", description: "Silver · USD/oz", icon: "Ag", providerSymbol: "frxXAGUSD", price: 44.35, precision: 2, volatility: 0.05 },
+  { symbol: "Crude Oil", description: "WTI Crude Oil · USD/barrel", icon: "Oil", providerSymbol: "frxWTIUSD", price: 77.15, precision: 2, volatility: 0.08 },
   { symbol: "BTC / USD", description: "Bitcoin / US Dollar", icon: "₿", providerSymbol: "cryBTCUSD", price: 67482.16, precision: 2, volatility: 42 },
+  { symbol: "ETH / USD", description: "Ethereum / US Dollar", icon: "Ξ", providerSymbol: "cryETHUSD", price: 1452.6, precision: 2, volatility: 1.4 },
+  { symbol: "S&P 500", description: "US large-cap index", icon: "S&P", providerSymbol: "OTC_SPCX", price: 7046.57, precision: 2, volatility: 1.2 },
+  { symbol: "Nasdaq 100", description: "US tech index", icon: "NDX", providerSymbol: "OTC_NDX100", price: 25980.12, precision: 2, volatility: 4 },
   { symbol: "Volatility 10", description: "Derived index", icon: "V", providerSymbol: "R_10", price: 1245.82, precision: 2, volatility: 1.6 },
 ];
 const payoutRate = 0.82;
@@ -877,8 +884,28 @@ async function loadMarketTrends() {
       const changeText = Number.isFinite(change) ? `${change > 0 ? "+" : ""}${change.toFixed(2)}%` : "—";
       const changeClass = change > 0 ? "result-positive" : change < 0 ? "result-negative" : "";
       const priceText = Number(trend.price).toLocaleString("en-US", { minimumFractionDigits: trend.precision, maximumFractionDigits: trend.precision });
-      return `<tr><td><strong>${trend.name}</strong><span>${trend.detail}</span></td><td>${sparklineSvg(trend.sparkline, change >= 0)}</td><td class="market-price">${priceText}</td><td class="market-change ${changeClass}">${changeText}</td></tr>`;
+      return `<tr class="trend-row" data-trend-id="${trend.id}" tabindex="0" role="button" title="Trade ${trend.name}"><td><strong>${trend.name}</strong><span>${trend.detail}</span></td><td>${sparklineSvg(trend.sparkline, change >= 0)}</td><td class="market-price">${priceText}</td><td class="market-change ${changeClass}">${changeText}</td></tr>`;
     }).join("");
+    const trendAssetSymbols = {
+      gold: "Gold", silver: "Silver", oil: "Crude Oil", eurusd: "EUR / USD", gbpusd: "GBP / USD",
+      usdjpy: "USD / JPY", sp500: "S&P 500", nasdaq: "Nasdaq 100", btc: "BTC / USD", eth: "ETH / USD",
+    };
+    body.querySelectorAll(".trend-row").forEach((row) => {
+      const tradeTrend = () => {
+        const trend = payload.trends.find((item) => item.id === row.dataset.trendId);
+        if (!trend) return;
+        const asset = assets.find((item) => item.symbol === trendAssetSymbols[trend.id]);
+        if (!asset) return;
+        asset.price = trend.price;
+        selectAsset(asset);
+        window.location.hash = "trade";
+        showToast(`Trading ${asset.symbol} — good luck!`);
+      };
+      row.addEventListener("click", tradeTrend);
+      row.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); tradeTrend(); }
+      });
+    });
     const when = new Date(payload.fetchedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
     note.textContent = `Indicative prices from Yahoo Finance and CoinGecko · updated ${when}. May be delayed. For information only — not financial advice.`;
   } catch (error) {
