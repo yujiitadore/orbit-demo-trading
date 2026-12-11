@@ -490,7 +490,7 @@ app.get("/api/me", requireAuthentication, (req, res) => {
 app.get("/api/market/config", requireAuthentication, (req, res) => {
   const appId = (process.env.DERIV_APP_ID || "").trim();
   res.set("Cache-Control", "no-store");
-  res.json({ appId: /^\d{1,12}$/.test(appId) ? appId : null });
+  res.json({ appId: /^[A-Za-z0-9_-]{1,64}$/.test(appId) ? appId : null });
 });
 
 app.get("/api/deriv/status", requireAuthentication, asyncRoute(async (req, res) => {
