@@ -884,12 +884,16 @@ async function connectMarketFeed() {
     changeCell.classList.toggle("result-negative", change < 0);
   });
   socket.addEventListener("error", () => {
-    marketFeedStatus.textContent = "Could not connect to Deriv. Check the app ID and network connection.";
+    marketFeedStatus.textContent = "Deriv feed unavailable on this network — showing real-world prices below.";
   });
   socket.addEventListener("close", () => {
     if (marketFeedSocket === socket) {
       marketFeedSocket = null;
-      marketFeedStatus.textContent = "Disconnected from Deriv. Select Connect / retry to reconnect.";
+      if (!initialMarketQuotes.size) {
+        marketFeedStatus.textContent = "Deriv feed unavailable on this network — showing real-world prices below.";
+      } else {
+        marketFeedStatus.textContent = "Disconnected from Deriv. Select Connect / retry to reconnect.";
+      }
     }
   });
 }
@@ -999,6 +1003,23 @@ async function loadMarketTrends() {
     });
     const when = new Date(payload.fetchedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
     note.textContent = `Indicative prices from Yahoo Finance and CoinGecko · updated ${when}. May be delayed. For information only — not financial advice.`;
+    // Fallback: if the Deriv WebSocket feed is unreachable from this network,
+    // mirror the real-world prices into the Deriv board so it is never blank.
+    if (!initialMarketQuotes.size) {
+      for (const trend of payload.trends) {
+        const asset = assets.find((item) => item.symbol === trendAssetSymbols[trend.id]);
+        if (!asset) continue;
+        const row = document.querySelector(`[data-provider-symbol="${asset.providerSymbol}"]`);
+        if (!row) continue;
+        const priceCell = row.querySelector(".market-price");
+        const changeCell = row.querySelector(".market-change");
+        priceCell.textContent = formatPrice(trend.price, asset);
+        const change = trend.changePercent;
+        changeCell.textContent = Number.isFinite(change) ? `${change > 0 ? "+" : ""}${change.toFixed(2)}%` : "—";
+        changeCell.classList.toggle("result-positive", change > 0);
+        changeCell.classList.toggle("result-negative", change < 0);
+      }
+    }
   } catch (error) {
     body.innerHTML = `<tr><td colspan="4">${error.message}</td></tr>`;
   }
@@ -1056,7 +1077,7 @@ function updateWorkspaceNavigation() {
   workspacePages.forEach((page) => {
     page.hidden = page.dataset.workspacePage !== selectedPage;
   });
-  breadcrumbSection.textContent = selectedLink.textContent.trim();
+  if (breadcrumbSection) breadcrumbSection.textContent = selectedLink.textContent.trim();
   document.title = `${selectedLink.textContent.trim()} — Orbit — Trading terminal`;
   if (selectedPage === "markets") {
     connectMarketFeed().catch((error) => {
