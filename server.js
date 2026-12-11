@@ -493,6 +493,87 @@ app.get("/api/market/config", requireAuthentication, (req, res) => {
   res.json({ appId: /^[A-Za-z0-9_-]{1,64}$/.test(appId) ? appId : null });
 });
 
+const trendInstruments = [
+  { id: "gold", name: "Gold", detail: "COMEX futures · USD/oz", yahoo: "GC=F", precision: 2 },
+  { id: "silver", name: "Silver", detail: "COMEX futures · USD/oz", yahoo: "SI=F", precision: 2 },
+  { id: "oil", name: "Crude Oil (WTI)", detail: "NYMEX futures · USD/barrel", yahoo: "CL=F", precision: 2 },
+  { id: "eurusd", name: "EUR / USD", detail: "Euro / US Dollar", yahoo: "EURUSD=X", precision: 5 },
+  { id: "gbpusd", name: "GBP / USD", detail: "British Pound / US Dollar", yahoo: "GBPUSD=X", precision: 5 },
+  { id: "usdjpy", name: "USD / JPY", detail: "US Dollar / Japanese Yen", yahoo: "USDJPY=X", precision: 3 },
+  { id: "sp500", name: "S&P 500", detail: "US large-cap index", yahoo: "^GSPC", precision: 2 },
+  { id: "nasdaq", name: "Nasdaq 100", detail: "US tech index", yahoo: "^NDX", precision: 2 },
+  { id: "btc", name: "Bitcoin", detail: "BTC / USD · CoinGecko", coinId: "bitcoin", precision: 2 },
+  { id: "eth", name: "Ethereum", detail: "ETH / USD · CoinGecko", coinId: "ethereum", precision: 2 },
+];
+
+let trendsCache = null;
+let trendsCacheAt = 0;
+
+async function fetchYahooTrend(instrument) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(instrument.yahoo)}?range=1d&interval=5m`;
+  const response = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error(`Yahoo returned ${response.status}`);
+  const payload = await response.json();
+  const result = payload.chart?.result?.[0];
+  const meta = result?.meta;
+  const closes = (result?.indicators?.quote?.[0]?.close || []).filter((value) => Number.isFinite(value));
+  const price = meta?.regularMarketPrice;
+  if (!Number.isFinite(price) || closes.length < 2) throw new Error("Incomplete Yahoo data");
+  const open = closes[0];
+  return {
+    id: instrument.id,
+    name: instrument.name,
+    detail: instrument.detail,
+    price,
+    changePercent: ((price - open) / open) * 100,
+    sparkline: closes.slice(-48),
+    precision: instrument.precision,
+    source: "Yahoo Finance",
+  };
+}
+
+async function fetchCoinTrends() {
+  const ids = trendInstruments.filter((item) => item.coinId).map((item) => item.coinId).join(",");
+  const url = `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`;
+  const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error(`CoinGecko returned ${response.status}`);
+  const payload = await response.json();
+  return trendInstruments.filter((item) => item.coinId).map((instrument) => {
+    const entry = payload[instrument.coinId];
+    if (!entry || !Number.isFinite(entry.usd)) throw new Error("Incomplete CoinGecko data");
+    return {
+      id: instrument.id,
+      name: instrument.name,
+      detail: instrument.detail,
+      price: entry.usd,
+      changePercent: entry.usd_24h_change ?? null,
+      sparkline: [],
+      precision: instrument.precision,
+      source: "CoinGecko",
+    };
+  });
+}
+
+app.get("/api/market/trends", requireAuthentication, asyncRoute(async (_req, res) => {
+  if (trendsCache && Date.now() - trendsCacheAt < 60_000) {
+    res.set("Cache-Control", "no-store");
+    return res.json({ trends: trendsCache, fetchedAt: trendsCacheAt });
+  }
+  const settled = await Promise.allSettled([
+    ...trendInstruments.filter((item) => item.yahoo).map(fetchYahooTrend),
+    fetchCoinTrends(),
+  ]);
+  const trends = settled.flatMap((result) => {
+    if (result.status !== "fulfilled") return [];
+    return Array.isArray(result.value) ? result.value : [result.value];
+  });
+  if (!trends.length) throw new Error("Market trend providers unavailable");
+  trendsCache = trends;
+  trendsCacheAt = Date.now();
+  res.set("Cache-Control", "no-store");
+  res.json({ trends, fetchedAt: trendsCacheAt });
+}));
+
 app.get("/api/deriv/status", requireAuthentication, asyncRoute(async (req, res) => {
   const connection = await databaseGet(
     "SELECT token_expires_at, account_id, currency FROM deriv_connections WHERE user_id = ?",

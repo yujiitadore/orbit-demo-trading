@@ -828,6 +828,44 @@ function clearActivity() {
 }
 document.querySelector("#clear-activity").addEventListener("click", clearActivity);
 document.querySelector("#clear-activity-page").addEventListener("click", clearActivity);
+function sparklineSvg(values, up) {
+  if (!values || values.length < 2) return "—";
+  const width = 120;
+  const height = 32;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+  const points = values.map((value, index) => {
+    const x = (index / (values.length - 1)) * width;
+    const y = height - 3 - ((value - min) / range) * (height - 6);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  const color = up ? "#1db954" : "#e5484d";
+  return `<svg class="trend-sparkline" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" aria-hidden="true"><polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+
+let trendsTimer = null;
+async function loadMarketTrends() {
+  const body = document.querySelector("#trend-rows");
+  const note = document.querySelector("#trends-note");
+  try {
+    const response = await fetch("/api/market/trends", { credentials: "same-origin", cache: "no-store" });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || "Could not load market trends.");
+    body.innerHTML = payload.trends.map((trend) => {
+      const change = trend.changePercent;
+      const changeText = Number.isFinite(change) ? `${change > 0 ? "+" : ""}${change.toFixed(2)}%` : "—";
+      const changeClass = change > 0 ? "result-positive" : change < 0 ? "result-negative" : "";
+      const priceText = Number(trend.price).toLocaleString("en-US", { minimumFractionDigits: trend.precision, maximumFractionDigits: trend.precision });
+      return `<tr><td><strong>${trend.name}</strong><span>${trend.detail}</span></td><td>${sparklineSvg(trend.sparkline, change >= 0)}</td><td class="market-price">${priceText}</td><td class="market-change ${changeClass}">${changeText}</td></tr>`;
+    }).join("");
+    const when = new Date(payload.fetchedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+    note.textContent = `Indicative prices from Yahoo Finance and CoinGecko · updated ${when}. May be delayed. For information only — not financial advice.`;
+  } catch (error) {
+    body.innerHTML = `<tr><td colspan="4">${error.message}</td></tr>`;
+  }
+}
+
 document.querySelector("#market-feed-retry").addEventListener("click", () => {
   if (marketFeedSocket) marketFeedSocket.close();
   marketFeedSocket = null;
@@ -886,6 +924,12 @@ function updateWorkspaceNavigation() {
     connectMarketFeed().catch((error) => {
       marketFeedStatus.textContent = error.message;
     });
+    loadMarketTrends();
+    if (trendsTimer) clearInterval(trendsTimer);
+    trendsTimer = setInterval(loadMarketTrends, 60_000);
+  } else if (trendsTimer) {
+    clearInterval(trendsTimer);
+    trendsTimer = null;
   }
 }
 window.addEventListener("hashchange", updateWorkspaceNavigation);

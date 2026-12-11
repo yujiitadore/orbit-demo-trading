@@ -143,6 +143,21 @@
             </div>
             <p class="market-board-note">Quotes are informational and may be delayed or unavailable. They do not place orders or represent executable prices. Configure <code>DERIV_APP_ID</code> on the server to enable the feed.</p>
           </section>
+          <section class="market-board panel" aria-label="Real-world market trends">
+            <div class="market-board-heading">
+              <div><strong>Real-world trends</strong><span>Gold, oil, forex, crypto and major indices · refreshes every minute.</span></div>
+              <span class="market-source-badge" id="trends-source-badge">YAHOO FINANCE · COINGECKO</span>
+            </div>
+            <div class="activity-table-wrap">
+              <table class="market-live-table">
+                <thead><tr><th>MARKET</th><th>TREND (TODAY)</th><th>LIVE PRICE</th><th>CHANGE</th></tr></thead>
+                <tbody id="trend-rows">
+                  <tr><td colspan="4">Loading real-world quotes…</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="market-board-note" id="trends-note">Indicative prices from public data providers; may be delayed. For information only — not financial advice.</p>
+          </section>
         </section>
 
         <section class="page-content workspace-page" data-workspace-page="activity" hidden>
