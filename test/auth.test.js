@@ -126,7 +126,7 @@ test("requires a session to load the dashboard and signs in with the stored pass
   process.env.DERIV_APP_ID = "";
   const dashboard = await request("/app");
   assert.equal(dashboard.status, 200);
-  assert.match(await dashboard.text(), /Demo trading terminal/);
+  assert.match(await dashboard.text(), /Trading terminal/);
 
   const originalFetch = global.fetch;
   let otpUrl = "wss://api.derivws.com/trading/v1/options/ws/demo?otp=one-time-demo-otp";

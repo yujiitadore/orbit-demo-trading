@@ -87,7 +87,7 @@ function drawChart() {
   const chartHeight = height - 14;
   const yFor = (value) => chartHeight - ((value - lower) / (upper - lower)) * chartHeight;
 
-  chartContext.strokeStyle = "#f0f1f4";
+  chartContext.strokeStyle = "rgba(154,163,181,0.18)";
   chartContext.lineWidth = 1;
   chartContext.setLineDash([3, 5]);
   for (let index = 0; index < 4; index += 1) {
@@ -104,7 +104,7 @@ function drawChart() {
   const lineColor = last >= first ? "#11ae84" : "#ff5967";
   const gradient = chartContext.createLinearGradient(0, 0, 0, chartHeight);
   gradient.addColorStop(0, last >= first ? "rgba(17,174,132,.16)" : "rgba(255,89,103,.14)");
-  gradient.addColorStop(1, "rgba(255,255,255,0)");
+  gradient.addColorStop(1, "rgba(11,14,20,0)");
   chartContext.beginPath();
   prices.forEach((value, index) => {
     const x = (index / (prices.length - 1)) * width;
@@ -192,6 +192,55 @@ function renderAssets() {
     option.addEventListener("click", () => selectAsset(asset));
     assetMenu.append(option);
   });
+  renderWatchlist();
+}
+
+const watchlistOpenPrices = new Map();
+function renderWatchlist() {
+  const list = document.querySelector("#watchlist-list");
+  if (!list) return;
+  const query = (document.querySelector("#watchlist-search-input")?.value || "").trim().toLowerCase();
+  const visible = assets.filter((asset) => !query
+    || asset.symbol.toLowerCase().includes(query)
+    || asset.description.toLowerCase().includes(query));
+  document.querySelector("#watchlist-count").textContent = `${visible.length} markets`;
+  list.innerHTML = "";
+  visible.forEach((asset) => {
+    if (!watchlistOpenPrices.has(asset.symbol)) watchlistOpenPrices.set(asset.symbol, asset.price);
+    const open = watchlistOpenPrices.get(asset.symbol);
+    const change = open ? ((asset.price - open) / open) * 100 : 0;
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = `watchlist-item${asset === activeAsset ? " active" : ""}`;
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-selected", String(asset === activeAsset));
+    item.dataset.symbol = asset.symbol;
+    item.innerHTML = `<span class="asset-mini">${asset.icon}</span><span class="wl-copy"><strong>${asset.symbol}</strong><small>${asset.description}</small></span><span><span class="wl-price">${formatPrice(asset.price, asset)}</span><span class="wl-change ${change > 0 ? "result-positive" : change < 0 ? "result-negative" : ""}">${change > 0 ? "+" : ""}${change.toFixed(2)}%</span></span>`;
+    item.addEventListener("click", () => selectAsset(asset));
+    list.append(item);
+  });
+  if (!visible.length) {
+    list.innerHTML = `<p class="watchlist-note">No markets match “${query}”.</p>`;
+  }
+}
+
+function updateWatchlistPrices() {
+  const list = document.querySelector("#watchlist-list");
+  if (!list) return;
+  list.querySelectorAll(".watchlist-item").forEach((item) => {
+    const asset = assets.find((candidate) => candidate.symbol === item.dataset.symbol);
+    if (!asset) return;
+    const open = watchlistOpenPrices.get(asset.symbol) || asset.price;
+    const change = ((asset.price - open) / open) * 100;
+    const priceEl = item.querySelector(".wl-price");
+    const changeEl = item.querySelector(".wl-change");
+    if (priceEl) priceEl.textContent = formatPrice(asset.price, asset);
+    if (changeEl) {
+      changeEl.textContent = `${change > 0 ? "+" : ""}${change.toFixed(2)}%`;
+      changeEl.classList.toggle("result-positive", change > 0);
+      changeEl.classList.toggle("result-negative", change < 0);
+    }
+  });
 }
 
 function selectAsset(asset) {
@@ -241,6 +290,8 @@ function renderDerivStatus() {
   connectButton.hidden = derivStatus.authorized;
   connectButton.disabled = !derivStatus.configured;
   const isReal = derivStatus.accountType === "real";
+  const modePill = document.querySelector("#account-mode-pill");
+  if (modePill) modePill.innerHTML = `<span></span> ${derivStatus.connected ? (isReal ? "REAL ACCOUNT" : "DEMO ACCOUNT") : "DEMO ACCOUNT"}`;
   connectButton.textContent = derivStatus.configured ? "Connect Deriv account" : "Provider setup required";
   accountPicker.hidden = !derivStatus.authorized || derivStatus.connected;
   connectedCard.hidden = !derivStatus.connected;
@@ -468,6 +519,7 @@ function handleDerivMessage(event) {
     document.querySelector("#market-status-label").textContent = "Streaming quote";
     document.querySelector("#quote-change-label").textContent = "Deriv market data";
     derivLiveFeed = true;
+    updateWatchlistPrices();
     drawChart();
   }
 
@@ -802,12 +854,15 @@ function tick() {
   assets.filter((asset) => asset !== activeAsset).forEach((asset) => {
     asset.price = Math.max(asset.price + (Math.random() - 0.49) * asset.volatility, asset.volatility);
   });
+  updateWatchlistPrices();
   drawChart();
 
   const now = Date.now();
   trades.filter((trade) => !trade.provider && trade.status === "Open" && trade.expiresAt <= now).forEach(settleTrade);
   if (trades.some((trade) => trade.status === "Open")) renderTrades();
 }
+
+document.querySelector("#watchlist-search-input")?.addEventListener("input", renderWatchlist);
 
 assetPicker.addEventListener("click", () => {
   assetMenu.hidden = !assetMenu.hidden;
