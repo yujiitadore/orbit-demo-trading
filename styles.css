@@ -89,6 +89,25 @@ input, select { font-family: inherit; }
   font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
 }
 .demo-pill span { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.demo-pill.real-mode { background: rgba(246, 70, 93, 0.14); color: var(--red); }
+.demo-pill.real-mode span { background: var(--red); }
+.mode-switch {
+  display: inline-flex; gap: 2px;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 3px;
+}
+.mode-button {
+  border: 0; background: transparent; color: var(--text-dim);
+  padding: 6px 14px; border-radius: 6px;
+  font-size: 11px; font-weight: 700;
+}
+.mode-button.active { background: var(--bg-hover); color: var(--text); }
+.mode-button.real-active { background: rgba(246, 70, 93, 0.18); color: var(--red); }
+.trade-button:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+.sim-badge.real-mode { background: rgba(246, 70, 93, 0.14); color: var(--red); }
+.sim-badge.real-mode span { background: var(--red); }
 .icon-button {
   position: relative;
   width: 34px; height: 34px;
